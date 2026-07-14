@@ -192,7 +192,7 @@ class info:
     delta_props = {}
     incomplete_props = []
     reserved_keywords = [
-        'self', 'None', 'index', 'timestep', 'numshapes', 'True', 'False', 'def', 'idx', 'nidx',
+        'STEP', 'states', 'self', 'None', 'index', 'timestep', 'numshapes', 'True', 'False', 'def', 'idx', 'nidx',
         'floor', 'ceil', 'abs', 'mod', 'sin', 'cos', 'ln', 'log', 'exp', 'round',
         'min', 'max', 'mean', 'unifrand', 'gaussrand', 'prob',
         'not', 'xpos', 'ypos', 'exists', 'instate', 'val', 
@@ -299,6 +299,7 @@ class info:
         'patterning' : 'SODAsim_PATTERNING.txt',
         'settling particles' : 'SODAsim_SETTLING_PARTICLES.txt',
         'grazing' : 'SODAsim_GRAZING.txt',
+        'roots' : 'SODAsim_ROOTS.txt',
         'Plinko' : 'SODAsim_PLINKO.txt'
     }
     step_lines = {}
@@ -5350,7 +5351,7 @@ class page(tk.Frame):
                             if step >= first_step:
                                 info.sim_data[step] = {}
                         # get values:
-                        elif found_first_step and view_category in line:
+                        elif found_first_step and line[0:len(view_category)+1] == view_category + ':':
                             vals = line[line.index(':')+2:].split(',')
                             if view_category == 'states':
                                 for c in visible_shapes:
