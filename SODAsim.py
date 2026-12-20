@@ -998,7 +998,6 @@ class page(tk.Frame):
             text = 'Compute',
             font = info.button_font,
             highlightbackground = info.back_col,
-            width = info.OM_width-2,
             command = self.compute_steps
         )
         self.compute_button.grid(row = 2, column = 0, columnspan = 2, pady = (20,0), sticky = 'sew')
