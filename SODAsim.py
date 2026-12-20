@@ -17,6 +17,7 @@ from time import time, sleep
 from hashlib import sha256
 import openpyxl
 from textwrap import wrap
+from importlib.resources import files, as_file
 
 
 
@@ -39,6 +40,10 @@ class root(tk.Tk):
         radiobutton_style = ttk.Style()
         radiobutton_style.configure('radiobutton_style.TRadiobutton', font = ('Helvetica 8'), background = info.back_col)
         
+        # set style:
+        style = ttk.Style()
+        style.theme_use('alt')
+
         # create a container:
         container = tk.Frame(self)
         container.pack(side = 'top', fil = 'both', expand = True)
@@ -70,10 +75,10 @@ class info:
     entry_frame_width = width - height - 20
     min_widgets_height = None
     grid_info_width = entry_frame_width - 22
-    OM_width = floor(entry_frame_width/6.769)-1
     back_col = 'steelblue'
     canvas_col = '#F0F0F0'
     label_font = ('Helvetica 8')
+    button_font = ('Helvetica 8')
     numex = '(?:-?\d+\.?\d*(?:e[\-\+]\d+)?)'
     grid_mode = None
 
@@ -297,7 +302,6 @@ class info:
         'random walk' : 'SODAsim_RANDOM_WALK.txt',
         'pathfinder' : 'SODAsim_PATHFINDER.txt',
         'patterning' : 'SODAsim_PATTERNING.txt',
-        'settling particles' : 'SODAsim_SETTLING_PARTICLES.txt',
         'grazing' : 'SODAsim_GRAZING.txt',
         'roots' : 'SODAsim_ROOTS.txt',
         'Plinko' : 'SODAsim_PLINKO.txt'
@@ -317,11 +321,11 @@ class page(tk.Frame):
         # MAIN PAGE WIDGETS:
 
         # canvas_frame:
-        self.canvas_frame = ttk.Frame(self, style = 'frame_style.TFrame', name = 'canvas_frame')
+        self.canvas_frame = tk.Frame(self, background = info.back_col, name = 'canvas_frame')
         self.canvas_frame.grid(row = 0, column = 0, rowspan = 4, padx = (20,0), pady = (20,0), sticky = 'nw')
 
         # instructions frame:
-        self.inst_frame = ttk.Frame(self, style = 'frame_style.TFrame', name = 'inst_frame', borderwidth = 0)
+        self.inst_frame = tk.Frame(self, background = info.back_col, name = 'inst_frame', borderwidth = 0)
         self.inst_frame.grid(row = 0, column = 1, columnspan = 2, padx = (20,20), pady = (20,0), sticky = 'nw')
         
         # instructions:
@@ -335,11 +339,11 @@ class page(tk.Frame):
         self.instructions.grid(row = 0, column = 0, sticky = 'nw')
 
         # entry_frame:
-        self.entry_frame = ttk.Frame(self, style = 'frame_style.TFrame', name = 'entry_frame')
+        self.entry_frame = tk.Frame(self, background = info.back_col, name = 'entry_frame')
         self.entry_frame.grid(row = 1, column = 1, columnspan = 2, padx = (20,20), pady = (10,0), sticky = 'nw')
 
         # note_frame:
-        self.note_frame = ttk.Frame(self, style = 'frame_style.TFrame', name = 'note_frame')
+        self.note_frame = tk.Frame(self, background = info.back_col, name = 'note_frame')
         self.note_frame.grid(row = 2, column = 1, columnspan = 2, padx = (20,20), pady = (10,10), sticky = 'nw')
         
         # note:
@@ -355,20 +359,24 @@ class page(tk.Frame):
         self.note.grid(row = 0, column = 0, sticky = 'sew')
 
         # back button:
-        self.back_button = ttk.Button(
+        self.back_button = tk.Button(
             self,
             text = '< Back',
             width = 10,
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.back,
             name = 'back_button'
         )
         self.back_button.grid(row = 3, column = 1, padx = (20,0), sticky = 'sw')
 
         # next button:
-        self.next_button = ttk.Button(
+        self.next_button = tk.Button(
             self,
             text = 'Next >',
             width = 10,
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.next,
             name = 'next_button'
         )
@@ -379,7 +387,7 @@ class page(tk.Frame):
         # CANVAS_FRAME WIDGETS:
 
         # frame for intro_canvas and scrollbar:
-        self.intro_canvas_frame = ttk.Frame(self.canvas_frame, style = 'frame_style.TFrame', name = 'intro_canvas_frame')
+        self.intro_canvas_frame = tk.Frame(self.canvas_frame, background = info.back_col, name = 'intro_canvas_frame')
         self.intro_canvas_frame.grid(row = 0, column = 0, sticky = 'nw')
 
         # scrollbar for intro_canvas:
@@ -441,47 +449,54 @@ class page(tk.Frame):
         # ENTRY_FRAME SUBFRAMES:
 
         # intro_frame:
-        self.intro_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'intro_frame')
+        self.intro_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'intro_frame')
         self.intro_frame.grid(row = 0, column = 0, columnspan = 2, sticky = 'new')
 
         # shape_menu_frame:
-        self.shape_menu_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'shape_menu_frame')
+        self.shape_menu_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'shape_menu_frame')
         self.shape_menu_frame.grid(row = 1, column = 0, columnspan = 2, sticky = 'new')
+        self.shape_menu_frame.grid_columnconfigure(0, weight = 1)
         
         # coords_frame:
-        self.coords_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'coords_frame')
+        self.coords_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'coords_frame')
         self.coords_frame.grid(row = 2, column = 0, columnspan = 2, sticky = 'new')
         
         # propagation_frame:
-        self.propagation_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'propagation_frame')
+        self.propagation_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'propagation_frame')
         self.propagation_frame.grid(row = 3, column = 0, columnspan = 2, sticky = 'new')
         for col in [0, 1]:
             self.propagation_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
         
         # diagram_add_frame:
-        self.diagram_add_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'diagram_add_frame')
+        self.diagram_add_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'diagram_add_frame')
         self.diagram_add_frame.grid(row = 4, column = 0, columnspan = 2, sticky = 'new')
         for col in [0, 1, 2]:
             self.diagram_add_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
             
         # name_frame:
-        self.name_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'name_frame')
+        self.name_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'name_frame')
         self.name_frame.grid(row = 5, column = 0, columnspan = 2, sticky = 'new')
 
         # color_frame:
-        self.color_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'color_frame')
+        self.color_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'color_frame')
         self.color_frame.grid(row = 6, column = 0, columnspan = 2, sticky = 'new')
+        for col in [0, 1]:
+            self.color_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # trans_frame:
-        self.trans_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'trans_frame')
+        self.trans_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'trans_frame')
         self.trans_frame.grid(row = 7, column = 0, columnspan = 2, sticky = 'new')
+        for col in [0]:
+            self.trans_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # initial_frame:
-        self.initial_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'initial_frame')
+        self.initial_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'initial_frame')
         self.initial_frame.grid(row = 8, column = 0, columnspan = 2, sticky = 'new')
+        for col in [0, 1]:
+            self.initial_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # sim_buttons_frame:
-        self.sim_buttons_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'sim_buttons_frame')
+        self.sim_buttons_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'sim_buttons_frame')
         self.sim_buttons_frame.grid(row = 9, column = 0, columnspan = 2, sticky = 'new')
         for col in [0, 1, 2]:
             self.sim_buttons_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
@@ -494,6 +509,8 @@ class page(tk.Frame):
         self.view_sim_frame = tk.LabelFrame(self.entry_frame, text = 'Viewing parameters', font = info.label_font, borderwidth = 5, padx = 20, pady = 20, background = info.back_col, name = 'view_sim_frame')
         self.view_sim_frame.grid(row = 11, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
         self.view_sim_frame.grid_rowconfigure(2, weight = 1)
+        for col in [0, 1]:
+            self.view_sim_frame.grid_columnconfigure(col, weight = 1)
 
         # sim_status_frame:
         self.sim_status_frame = tk.LabelFrame(self.entry_frame, text = 'View simulation', font = info.label_font, borderwidth = 5, padx = 20, pady = 20, background = info.back_col, name = 'sim_status_frame')
@@ -502,17 +519,17 @@ class page(tk.Frame):
             self.sim_status_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # grid_frame:
-        self.grid_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'grid_frame')
+        self.grid_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'grid_frame')
         self.grid_frame.grid(row = 13, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
 
         # diagram_buttons_frame:
-        self.diagram_buttons_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'diagram_buttons_frame')
+        self.diagram_buttons_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'diagram_buttons_frame')
         self.diagram_buttons_frame.grid(row = 14, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
         for col in [0, 1, 2]:
             self.diagram_buttons_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # boundary_frame:
-        self.boundary_frame = ttk.Frame(self.entry_frame, style = 'frame_style.TFrame', name = 'boundary_frame')
+        self.boundary_frame = tk.Frame(self.entry_frame, background = info.back_col, name = 'boundary_frame')
         self.boundary_frame.grid(row = 15, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
         for col in [0, 1]:
             self.boundary_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
@@ -525,34 +542,41 @@ class page(tk.Frame):
         info.intro_choice = StringVar()
         
         # radiobutton choice for new simulation:
-        new_sim = ttk.Radiobutton(
+        new_sim = tk.Radiobutton(
             self.intro_frame,
             text = 'New simulation',
+            font = info.label_font,
             variable = info.intro_choice,
             value = 'new',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.set_intro_mode)
         new_sim.grid(row = 0, column = 0, sticky = 'w')
 
         # radiobutton choice for example simulation:
-        example_sim = ttk.Radiobutton(
+        example_sim = tk.Radiobutton(
             self.intro_frame,
             text = 'Example simulation',
+            font = info.label_font,
             variable = info.intro_choice,
             value = 'example',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = lambda : self.set_intro_mode())
         example_sim.grid(row = 1, column = 0, sticky = 'w')
 
         # radiobutton choice for saved simulation:
-        saved_sim = ttk.Radiobutton(
+        saved_sim = tk.Radiobutton(
             self.intro_frame,
             text = 'Saved simulation',
+            font = info.label_font,
             variable = info.intro_choice,
             value = 'saved',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = lambda : self.set_intro_mode())
         saved_sim.grid(row = 2, column = 0, sticky = 'w')
+
 
 
 
@@ -567,7 +591,8 @@ class page(tk.Frame):
             *[s for s in info.select_vertices],
             command = lambda _ : self.draw_canvas(self.canvas)
         )
-        self.shape_menu.config(width = info.OM_width)
+        self.shape_menu.config(font = info.label_font)
+        self.nametowidget(self.shape_menu.menuname).config(font = info.label_font)
         self.shape_menu.grid(row = 0, column = 0, sticky = 'new')
 
 
@@ -614,9 +639,11 @@ class page(tk.Frame):
         self.theta_entry.grid(row = 2, column = 1, sticky = 'w')
 
         # button to add point:
-        self.add_button = ttk.Button(
+        self.add_button = tk.Button(
             self.coords_frame,
             text = 'Add',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.adj_add
         )
         self.add_button.grid(row = 3, column = 0, columnspan = 2, pady = (5,0), sticky = 'ew')
@@ -626,17 +653,21 @@ class page(tk.Frame):
         # PROPAGATION_FRAME WIDGETS:
 
         # button to trigger propagation:
-        self.prop_button = ttk.Button(
+        self.prop_button = tk.Button(
             self.propagation_frame,
             text = 'Propagate',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.propagate
         )
         self.prop_button.grid(row = 0, column = 0, padx = (0,10), sticky = 'ew')
 
         # button to pause propagation:
-        self.pause_prop_button = ttk.Button(
+        self.pause_prop_button = tk.Button(
             self.propagation_frame,
             text = 'Pause',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.pause_propagation
         )
         self.pause_prop_button.grid(row = 0, column = 1, padx = (10,0), sticky = 'ew')
@@ -655,25 +686,31 @@ class page(tk.Frame):
         # DIAGRAM_ADD_FRAME WIDGETS:
         
         # button to add transition between states:
-        add_trans_button = ttk.Button(
+        add_trans_button = tk.Button(
             self.diagram_add_frame,
             text = 'Add transition',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.add_trans
         )
         add_trans_button.grid(row = 0, column = 0, padx = (0,14), sticky = 'ew')
 
         # button to add cell property:
-        add_prop_button = ttk.Button(
+        add_prop_button = tk.Button(
             self.diagram_add_frame,
             text = 'Add property',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.add_prop
         )
         add_prop_button.grid(row = 0, column = 1, padx = (6,6), sticky = 'ew')
 
         # button to view functions:
-        view_fxs_button = ttk.Button(
+        view_fxs_button = tk.Button(
             self.diagram_add_frame,
             text = 'View functions',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.view_fxs
         )
         view_fxs_button.grid(row = 0, column = 2, padx = (14,0), sticky = 'ew')
@@ -702,26 +739,41 @@ class page(tk.Frame):
         # option menu for selecting color of state:
         self.state_color = StringVar()
         self.state_color.set('Select a color')
-        self.color_menu = tk.OptionMenu(self.color_frame, self.state_color, *[c for c in info.colors])
-        self.color_menu.config(width = info.OM_width)
+        self.color_menu = tk.OptionMenu(
+            self.color_frame,
+            self.state_color,
+            *[c for c in info.colors]
+        )
+        self.color_menu.config(font = info.label_font)
+        self.nametowidget(self.color_menu.menuname).config(font = info.label_font)
         self.color_menu.grid(row = 0, column = 0, pady = (5,0), sticky = 'new')
 
 
         
         # TRANS_FRAME WIDGETS:
 
-        # option menu for selection initial state of transition:
+        # option menu for selecting initial state of transition:
         self.init_state = StringVar()
         self.init_state.set('Select an initial state')
-        self.init_menu = tk.OptionMenu(self.trans_frame, self.init_state, *[s for s in info.states])
-        self.init_menu.config(width = info.OM_width)
+        self.init_menu = tk.OptionMenu(
+            self.trans_frame,
+            self.init_state,
+            *[s for s in info.states]
+        )
+        self.init_menu.config(font = info.label_font)
+        self.nametowidget(self.init_menu.menuname).config(font = info.label_font)
         self.init_menu.grid(row = 0, column = 0, sticky = 'new')
 
-        # option menu for selection final state of transition:
+        # option menu for selecting final state of transition:
         self.final_state = StringVar()
         self.final_state.set('Select a final state')
-        self.final_menu = tk.OptionMenu(self.trans_frame, self.final_state, *[s for s in info.states])
-        self.final_menu.config(width = info.OM_width)
+        self.final_menu = tk.OptionMenu(
+            self.trans_frame,
+            self.final_state,
+            *[s for s in info.states]
+        )
+        self.final_menu.config(font = info.label_font)
+        self.nametowidget(self.final_menu.menuname).config(font = info.label_font)
         self.final_menu.grid(row = 1, column = 0, pady = (5,0), sticky = 'new')
 
         # expression label:
@@ -749,63 +801,74 @@ class page(tk.Frame):
             self.state_select,
             *[s for s in info.states]
         )
-        self.state_menu.config(width = info.OM_width)
+        self.state_menu.config(font = info.label_font)
+        self.nametowidget(self.state_menu.menuname).config(font = info.label_font)
         self.state_menu.grid(row = 0, column = 0, columnspan = 2, pady = (0,20), sticky = 'new')
 
         # radiobutton control variable:
         self.choice = StringVar()
         
         # radiobutton choice for selecting all remaining cells:
-        self.all_cells = ttk.Radiobutton(
+        self.all_cells = tk.Radiobutton(
             self.initial_frame,
             text = 'All remaining shapes',
+            font = info.label_font,
             variable = self.choice,
             value = 'all',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.select_all_cells)
         self.all_cells.grid(row = 1, column = 0, columnspan = 2, sticky = 'w')
 
         # radiobutton choice for deselecting all selected cells:
-        self.no_cells = ttk.Radiobutton(
+        self.no_cells = tk.Radiobutton(
             self.initial_frame,
             text = 'No shapes',
+            font = info.label_font,
             variable = self.choice,
             value = 'none',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.select_no_cells)
         self.no_cells.grid(row = 2, column = 0, columnspan = 2, sticky = 'w')
 
         # radiobutton choice for selecting all cells with all neighbors:
-        self.all_neighbors_cells = ttk.Radiobutton(
+        self.all_neighbors_cells = tk.Radiobutton(
             self.initial_frame,
             text = 'Shapes with complete set of neighbors',
+            font = info.label_font,
             variable = self.choice,
             value = 'not_missing',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.select_cells_with_all_neighbors)
         self.all_neighbors_cells.grid(row = 3, column = 0, columnspan = 2, sticky = 'w')
 
         # radiobutton choice for selecting all cells missing neighbors:
-        self.missing_neighbors_cells = ttk.Radiobutton(
+        self.missing_neighbors_cells = tk.Radiobutton(
             self.initial_frame,
             text = 'Shapes missing neighbors',
+            font = info.label_font,
             variable = self.choice,
             value = 'missing',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.select_cells_missing_neighbors)
         self.missing_neighbors_cells.grid(row = 4, column = 0, columnspan = 2, sticky = 'w')
 
         # random_frame:
-        self.random_frame = ttk.Frame(self.initial_frame, style = 'frame_style.TFrame', name = 'random_frame')
+        self.random_frame = tk.Frame(self.initial_frame, background = info.back_col, name = 'random_frame')
         self.random_frame.grid(row = 5, column = 0, columnspan = 2, sticky = 'new')
 
         # radiobutton choice for selecting a number of random cells given by random_entry:
-        self.random_cells = ttk.Radiobutton(
+        self.random_cells = tk.Radiobutton(
             self.random_frame,
             text = 'Randomly chosen shapes (enter number): ',
+            font = info.label_font,
             variable = self.choice,
             value = 'random',
-            style = 'radiobutton_style.TRadiobutton',
+            background = info.back_col,
+            activebackground = info.back_col,
             command = self.select_random_cells)
         self.random_cells.grid(row = 0, column = 0, sticky = 'w')
 
@@ -814,23 +877,27 @@ class page(tk.Frame):
         self.random_entry.grid(row = 0, column = 1, sticky = 'w')
 
         # frame to hold 'Clear initial states' and 'Save parameters' buttons:
-        initial_buttons_frame = ttk.Frame(self.initial_frame, style = 'frame_style.TFrame', name = 'initial_buttons_frame')
+        initial_buttons_frame = tk.Frame(self.initial_frame, background = info.back_col, name = 'initial_buttons_frame')
         initial_buttons_frame.grid(row = 6, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
         for col in [0, 1]:
             initial_buttons_frame.grid_columnconfigure(col, weight = 1, uniform = 'yes')
 
         # button to clear initial states:
-        self.clear_initial_button = ttk.Button(
+        self.clear_initial_button = tk.Button(
             initial_buttons_frame,
             text = 'Clear initial states',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.clear_initial
         )
         self.clear_initial_button.grid(row = 0, column = 0, padx = (0,10), sticky = 'ew')
 
         # button to save simulation:
-        self.save_sim_button = ttk.Button(
+        self.save_sim_button = tk.Button(
             initial_buttons_frame,
             text = 'Save parameters',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.save_params
         )
         self.save_sim_button.grid(row = 0, column = 1, padx = (10,0), sticky = 'ew')
@@ -843,6 +910,8 @@ class page(tk.Frame):
         self.new_sim_button = tk.Button(
             self.sim_buttons_frame,
             text = 'New simulation',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.new_sim
         )
         self.new_sim_button.grid(row = 0, column = 0, padx = (0, 13), sticky = 'ew')
@@ -851,6 +920,8 @@ class page(tk.Frame):
         self.compute_steps_button = tk.Button(
             self.sim_buttons_frame,
             text = 'Compute steps',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.add_steps
         )
         self.compute_steps_button.grid(row = 0, column = 1, padx = (7, 7), sticky = 'ew')
@@ -859,6 +930,8 @@ class page(tk.Frame):
         self.view_sim_button = tk.Button(
             self.sim_buttons_frame,
             text = 'View simulation',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.view_sim
         )
         self.view_sim_button.grid(row = 0, column = 2, padx = (13, 0), sticky = 'ew')
@@ -867,6 +940,8 @@ class page(tk.Frame):
         self.save_steps_button = tk.Button(
             self.sim_buttons_frame,
             text = 'Save steps',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.save_steps
         )
         self.save_steps_button.grid(row = 1, column = 0, padx = (0, 13), pady = (5, 0), sticky = 'ew')
@@ -875,6 +950,8 @@ class page(tk.Frame):
         self.load_steps_button = tk.Button(
             self.sim_buttons_frame,
             text = 'Load steps',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.load_steps
         )
         self.load_steps_button.grid(row = 1, column = 1, padx = (7, 7), pady = (5, 0), sticky = 'ew')
@@ -883,6 +960,8 @@ class page(tk.Frame):
         self.spreadsheet_button = tk.Button(
             self.sim_buttons_frame,
             text = 'Spreadsheet',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.make_spreadsheet
         )
         self.spreadsheet_button.grid(row = 1, column = 2, padx = (13, 0), pady = (5, 0), sticky = 'ew')
@@ -914,9 +993,11 @@ class page(tk.Frame):
         self.compute_steps_entry.grid(row = 1, column = 1, sticky = 'w')
 
         # button to compute additional time steps:
-        self.compute_button = ttk.Button(
+        self.compute_button = tk.Button(
             self.compute_steps_frame,
             text = 'Compute',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             width = info.OM_width-2,
             command = self.compute_steps
         )
@@ -927,7 +1008,7 @@ class page(tk.Frame):
         # VIEW_SIM_FRAME:
 
         # incr_frame:
-        self.incr_frame = ttk.Frame(self.view_sim_frame, style = 'frame_style.TFrame', name = 'incr_frame')
+        self.incr_frame = tk.Frame(self.view_sim_frame, background = info.back_col, name = 'incr_frame')
         self.incr_frame.grid(row = 0, column = 0, sticky = 'new')
         
         # time per step label:
@@ -947,23 +1028,35 @@ class page(tk.Frame):
         self.view_category = StringVar()
         self.view_category.set('Select view')
         self.view_category.trace('w', self.choose_color_scheme)
-        self.view_menu = tk.OptionMenu(self.view_sim_frame, self.view_category, ['states'])
-        self.view_menu.config(width = info.OM_width-8)
+        self.view_menu = tk.OptionMenu(
+            self.view_sim_frame,
+            self.view_category,
+            ['states']
+        )
+        self.view_menu.config(font = info.label_font)
+        self.nametowidget(self.view_menu.menuname).config(font = info.label_font)
         self.view_menu.grid(row = 1, column = 0, pady = (20,0), sticky = 'ew')
 
         # sim_prop_frame:
         self.sim_prop_frame = tk.LabelFrame(self.view_sim_frame, text = 'Property value display', font = info.label_font, borderwidth = 5, padx = 20, pady = 10, background = info.back_col)
         self.sim_prop_frame.grid(row = 2, column = 0, pady = (20,0), sticky = 'new')
+        for col in [0, 1]:
+            self.sim_prop_frame.grid_columnconfigure(0, weight = 1)
 
         # option menu for color_scheme:
         self.color_scheme = StringVar()
         self.color_scheme.set('Select color scheme')
-        self.color_scheme_menu = tk.OptionMenu(self.sim_prop_frame, self.color_scheme, *[k for k in info.color_schemes])
-        self.color_scheme_menu.config(width = info.OM_width-16)
-        self.color_scheme_menu.grid(row = 0, column = 0, pady = (5,0), sticky = 'ew')
+        self.color_scheme_menu = tk.OptionMenu(
+            self.sim_prop_frame,
+            self.color_scheme,
+            *[k for k in info.color_schemes]
+        )
+        self.color_scheme_menu.config(font = info.label_font)
+        self.nametowidget(self.color_scheme_menu.menuname).config(font = info.label_font)
+        self.color_scheme_menu.grid(row = 0, column = 0, columnspan = 2, pady = (5,0), sticky = 'ew')
 
         # value range frame:
-        self.value_range_frame = ttk.Frame(self.sim_prop_frame, style = 'frame_style.TFrame', name = 'value_range_frame')
+        self.value_range_frame = tk.Frame(self.sim_prop_frame, background = info.back_col, name = 'value_range_frame')
         self.value_range_frame.grid(row = 1, column = 0, pady = (5,0), sticky = 'new')
 
         # value range label:
@@ -993,45 +1086,62 @@ class page(tk.Frame):
         self.max_prop_entry.grid(row = 0, column = 3, sticky = 'w')
 
         # button to compile simulation data:
-        self.compile_sim_button = ttk.Button(
+        self.compile_sim_button = tk.Button(
             self.view_sim_frame,
             text = 'Compile simulation data',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.compile_sim
         )
         self.compile_sim_button.grid(row = 3, column = 0, pady = (20,0), sticky = 'sew')
+
+        # configure subframe to correct width:
+        self.update()
+        self.incr_frame.config(width = info.entry_frame_width-60, height = self.incr_frame.winfo_height())
+        self.incr_frame.grid_propagate(0)
+        self.sim_prop_frame.config(width = info.entry_frame_width-60, height = self.sim_prop_frame.winfo_height())
+        self.sim_prop_frame.grid_propagate(0)
         
 
         
         # SIM_STATUS_FRAME:
 
         # button to view simulation summary:
-        self.summary_button = ttk.Button(
+        self.summary_button = tk.Button(
             self.sim_status_frame,
             text = 'View simulation summary',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.view_summary
         )
         self.summary_button.grid(row = 0, column = 0, columnspan = 3, pady = (0,20), sticky = 'ew')
 
         # button to play simulation:
-        self.play_sim_button = ttk.Button(
+        self.play_sim_button = tk.Button(
             self.sim_status_frame,
             text = 'Play',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.play_sim
         )
         self.play_sim_button.grid(row = 1, column = 0, padx = (0,13), sticky = 'ew')
 
         # button to pause simulation:
-        self.pause_sim_button = ttk.Button(
+        self.pause_sim_button = tk.Button(
             self.sim_status_frame,
             text = 'Pause',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.pause_sim
         )
         self.pause_sim_button.grid(row = 1, column = 1, padx = (7,7), sticky = 'ew')
 
         # button to change parameters of simulation:
-        self.change_param_button = ttk.Button(
+        self.change_param_button = tk.Button(
             self.sim_status_frame,
             text = 'Cancel',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.must_recompile
         )
         self.change_param_button.grid(row = 1, column = 2, padx = (13,0), sticky = 'ew')
@@ -1067,7 +1177,7 @@ class page(tk.Frame):
         self.step_entry.bind('<Leave>', self.enter_adjust_timestep)
 
         # cell_frame:
-        self.cell_frame = ttk.Frame(self.sim_status_frame, style = 'frame_style.TFrame', name = 'cell_frame')
+        self.cell_frame = tk.Frame(self.sim_status_frame, background = info.back_col, name = 'cell_frame')
         self.cell_frame.grid(row = 3, column = 0, columnspan = 3, pady = (5,0), sticky = 'new')
 
         # cell_frame widgets:
@@ -1117,25 +1227,31 @@ class page(tk.Frame):
         # DIAGRAM_BUTTONS_FRAME:
         
         # button to add to diagram:
-        self.diagram_add_button = ttk.Button(
+        self.diagram_add_button = tk.Button(
             self.diagram_buttons_frame,
             text = 'Add',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.diagram_add
         )
         self.diagram_add_button.grid(row = 0, column = 0, padx = (0,13), sticky = 'ew')
 
         # button to delete from diagram:
-        self.diagram_delete_button = ttk.Button(
+        self.diagram_delete_button = tk.Button(
             self.diagram_buttons_frame,
             text = 'Delete',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.diagram_delete
         )
         self.diagram_delete_button.grid(row = 0, column = 1, padx = (7,7), sticky = 'ew')
 
         # button to cancel diagram:
-        self.diagram_cancel_button = ttk.Button(
+        self.diagram_cancel_button = tk.Button(
             self.diagram_buttons_frame,
             text = 'Cancel',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.diagram_cancel
         )
         self.diagram_cancel_button.grid(row = 0, column = 2, padx = (13,0), sticky = 'ew')
@@ -1145,23 +1261,27 @@ class page(tk.Frame):
         # BOUNDARY_FRAME:
 
         # button to add boundary:
-        self.add_boundary_button = ttk.Button(
+        self.add_boundary_button = tk.Button(
             self.boundary_frame,
             text = 'Add points as bound',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = lambda : self.boundary_add('normal')
         )
         self.add_boundary_button.grid(row = 0, column = 0, padx = (0,10), sticky = 'ew')
 
         # button to add inverse boundary:
-        self.add_inverse_boundary_button = ttk.Button(
+        self.add_inverse_boundary_button = tk.Button(
             self.boundary_frame,
             text = 'Add points as inverse bound',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = lambda : self.boundary_add('inverse')
         )
         self.add_inverse_boundary_button.grid(row = 0, column = 1, padx = (10,0), sticky = 'ew')
 
         # boundary_info_frame:
-        self.boundary_info_frame = ttk.Frame(self.boundary_frame, style = 'frame_style.TFrame', name = 'boundary_info_frame')
+        self.boundary_info_frame = tk.Frame(self.boundary_frame, background = info.back_col, name = 'boundary_info_frame')
         self.boundary_info_frame.grid(row = 1, column = 0, columnspan = 2, pady = (20,0), sticky = 'new')
 
         # scrollbar for boundary_info canvas:
@@ -1208,14 +1328,30 @@ class page(tk.Frame):
 
 
     ####### OVERALL FUNCTIONS #######
+    
 
+    # determines the file path of the image or example file:
     def get_file_path(self, relative_path):
         try:
+            # file in MEIPASS for Windows executable:
             base_path = sys._MEIPASS
-        except Exception:
-            base_path = os.path.abspath('.')
-
-        return os.path.join(base_path, relative_path)
+            path = os.path.join(base_path, relative_path)
+            fid = open(path, 'r')
+        except:
+            try:
+                # file in data folder within same directory as main:
+                base_path = os.path.abspath('.')
+                path = os.path.join(base_path, 'data', relative_path)
+                fid = open(path, 'r')
+            except:
+                # file in same directory as main:
+                base_path = files('SODAsim')
+                print('base_path: ' + base_path)
+                path = os.path.join(base_path, 'data', relative_path)
+                print('path: ' + path)
+                fid = open(path, 'r')
+            
+        return path
     
 
     # fix the size of certain widget frames:
@@ -1252,26 +1388,35 @@ class page(tk.Frame):
         self.entry_frame.config(width = info.entry_frame_width, height = info.height-40-info.min_widgets_height)
         self.entry_frame.grid_propagate(0)
 
+        # fix frame shape_menu_frame:
+        self.shape_menu_frame.grid()
+        self.update()
+        self.shape_menu_frame.config(width = info.entry_frame_width, height = self.shape_menu_frame.winfo_height())
+        self.shape_menu_frame.grid_propagate(0)
+        self.shape_menu_frame.grid_remove()
+
         # fix frame propagation_frame:
         self.propagation_frame.grid()
         self.update()
         self.propagation_frame.config(width = info.entry_frame_width, height = self.propagation_frame.winfo_height())
         self.propagation_frame.grid_propagate(0)
         self.propagation_frame.grid_remove()
-##
-##        # fix frame compute_steps_frame:
-##        self.compute_steps_frame.grid()
-##        self.update()
-##        self.compute_steps_frame.config(width = info.entry_frame_width, height = self.compute_steps_frame.winfo_height())
-##        self.compute_steps_frame.grid_propagate(0)
-##        self.compute_steps_frame.grid_remove()
-##
+
+        # fix frame trans_frame:
+        self.trans_frame.grid()
+        self.update()
+        self.trans_frame.config(width = info.entry_frame_width, height = self.trans_frame.winfo_height())
+        self.trans_frame.grid_propagate(0)
+        self.trans_frame.grid_remove()
+
         # fix frame sim_buttons_frame:
         self.sim_buttons_frame.grid()
         self.update()
         self.sim_buttons_frame.config(width = info.entry_frame_width, height = self.sim_buttons_frame.winfo_height())
         self.sim_buttons_frame.grid_propagate(0)
         self.sim_buttons_frame.grid_remove()
+
+
 
 
     # returns canvas location of x coordinate:
@@ -2683,7 +2828,7 @@ class page(tk.Frame):
                 bound_lines = [pts_text[0]]
                 for p in range(1, len(pts_text)):
                     pt = pts_text[p]
-                    if len(bound_lines[-1])+len(pt)+2 <= 45:
+                    if len(bound_lines[-1])+len(pt)+2 <= 40:
                         bound_lines[-1] = bound_lines[-1] + ', ' + pt
                     else:
                         bound_lines[-1] = bound_lines[-1] + ','
@@ -5705,7 +5850,7 @@ class save_or_load_popup(tk.Toplevel, info):
                 inst_text = 'To load saved simulation steps, enter a filename in the box below and click the \"Load\" button. Current simulation parameters must be equal to parameters used to generate steps.)'
 
         # frame for instructions:
-        inst_frame = ttk.Frame(self, style = 'frame_style.TFrame')
+        inst_frame = tk.Frame(self, background = info.back_col)
         inst_frame.grid(row = 0, column = 0, columnspan = 2, padx = (20,0), pady = (20,20), sticky = 'new')
 
         # label for instructions:
@@ -5730,8 +5875,11 @@ class save_or_load_popup(tk.Toplevel, info):
         self.example_menu = tk.OptionMenu(
             self,
             self.example,
-            *[ex for ex in info.example_sims],
+            *[ex for ex in info.example_sims]
         )
+        #self.example_menu.config(background = info.back_col)
+        self.example_menu.config(font = info.label_font)
+        self.nametowidget(self.example_menu.menuname).config(font = info.label_font)
         self.example_menu.grid(row = 1, column = 0, columnspan = 2, padx = (20,0), sticky = 'new')
         self.example_menu.grid_remove()
 
@@ -5756,9 +5904,11 @@ class save_or_load_popup(tk.Toplevel, info):
         self.ext.grid_remove()
 
         # button for completing action:
-        action_button = ttk.Button(
+        action_button = tk.Button(
             self,
             text = self.action[0].upper() + self.action[1:],
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.complete_action
         )
         action_button.grid(row = 3, column = 0, padx = (20,0), pady = (10,0), sticky = 'w')
@@ -6458,6 +6608,9 @@ class summary_page(tk.Toplevel, info):
 
         self.geometry(str(info.summary_width) + 'x' + str(info.summary_height))
         self['background'] = info.back_col
+
+        # make window non-resizable:
+        self.resizable(False, False)
         
         
         # SUMMARY WIDGETS:
@@ -6466,12 +6619,17 @@ class summary_page(tk.Toplevel, info):
         self.graph = StringVar()
         self.graph.set('Select graph content')
         self.graph.trace('w', self.new_graph)
-        self.graph_menu = tk.OptionMenu(self, self.graph, *['states'])
-        self.graph_menu.config(width = info.OM_width)
+        self.graph_menu = tk.OptionMenu(
+            self,
+            self.graph,
+            *['states']
+        )
+        self.graph_menu.config(font = info.label_font)
+        self.nametowidget(self.graph_menu.menuname).config(font = info.label_font)
         self.graph_menu.grid(row = 0, column = 0, columnspan = 2, padx = (20,0), pady = (20,0), sticky = 'nw')
 
         # frame for graph:
-        self.graph_frame = ttk.Frame(self, style = 'frame_style.TFrame')
+        self.graph_frame = tk.Frame(self, background = info.back_col)
         self.graph_frame.grid(row = 1, column = 0, columnspan = 2, padx = (20,0), pady = (20,0), sticky = 'new')
         self.graph_frame.grid_remove()
 
@@ -6618,9 +6776,11 @@ class summary_page(tk.Toplevel, info):
         self.y_incr.grid(row = 2, column = 3, padx = (20,10), sticky = 'w')
 
         # adjust axes button:
-        adjust_axes_button = ttk.Button(
+        adjust_axes_button = tk.Button(
             self.axes_frame,
             text = 'Adjust axes',
+            font = info.button_font,
+            highlightbackground = info.back_col,
             command = self.adjust_axes
         )
         adjust_axes_button.grid(row = 4, column = 0, columnspan = 4, padx = (10,10), pady = (10,10), sticky = 'ew')
@@ -7096,5 +7256,8 @@ class summary_page(tk.Toplevel, info):
 # main:
 app = root()
 app.mainloop()
+
+
+
 
         
